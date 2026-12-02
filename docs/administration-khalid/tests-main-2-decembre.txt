@@ -1,0 +1,21 @@
+
+> magicpro-mobile@0.1.0 check
+> npm run typecheck && npm test
+
+
+> magicpro-mobile@0.1.0 typecheck
+> tsc --noEmit
+
+
+> magicpro-mobile@0.1.0 test
+> vitest run
+
+
+ RUN  v5.0.3 C:/Users/elevesH25/Documents/codex/MagiquePro-livraison-khalid/mobile
+
+
+ Test Files  21 passed | 1 skipped (22)
+      Tests  168 passed | 1 skipped (169)
+   Start at  09:48:47
+   Duration  3.17s (tests 41%, import 35%, transform 22%, worker 2%)
+
