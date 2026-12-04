@@ -6,6 +6,7 @@ export interface RegisterInput extends LoginInput {
   firstName: string;
   lastName: string;
   phone: string;
+  legal?: { version: string; acceptedTerms: boolean; privacyNoticeProvided: boolean; atLeast14: boolean };
 }
 export type VerificationPurpose = 'registration' | 'login' | 'recovery';
 export interface Challenge {

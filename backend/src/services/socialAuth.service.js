@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { legalAcceptance } from './legal.service.js';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 import { prisma } from '../config/prisma.js';
 import { AppError } from '../utils/AppError.js';
@@ -65,7 +66,7 @@ export async function verifyIdentityToken(token, config, nonceHash) {
 }
 export async function socialLogin(
   provider,
-  { challengeId, idToken, firstName, lastName },
+  { challengeId, idToken, firstName, lastName, legal },
   verifyToken = verifyIdentityToken,
 ) {
   const config = settings(provider);
@@ -125,6 +126,7 @@ export async function socialLogin(
         email,
         authProvider,
         providerSubject: identity.sub,
+        legalAcceptance: legalAcceptance(legal),
         role: 'CLIENT',
         firstName: (firstName || identity.given_name || 'Client').slice(0, 100),
         lastName: (lastName || identity.family_name || '').slice(0, 100),

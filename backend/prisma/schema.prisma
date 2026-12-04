@@ -176,6 +176,7 @@ model User {
   emailVerifiedAt DateTime? @db.DateTime(3)
   tokenVersion Int @default(0)
   providerSubject String? @db.VarChar(255)
+  legalAcceptance Json?
   notificationPreferences Json?
   employeeDetails Json?
 

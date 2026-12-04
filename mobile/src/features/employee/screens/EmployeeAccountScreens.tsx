@@ -1,3 +1,4 @@
+import { LegalCenter } from '../../legal/LegalCenter';
 import { apiMode } from '../../../services/api/config';
 import { request } from '../../../services/api/transport';
 import type { UserDto } from '../../../services/api/dto';
@@ -38,6 +39,7 @@ export function EmployeeProfileScreen({ navigation }: EmployeeTabProps<'Employee
  <Button title="Préférences de notifications" variant="secondary" onPress={() => navigation.navigate('EmployeePreferences')} />
  <Button title="Changer mon mot de passe" variant="secondary" onPress={() => navigation.navigate('EmployeePassword')} />
  <Button title="Contacter l’administration" variant="secondary" onPress={() => navigation.navigate('EmployeeHelp')} />
+ <LegalCenter />
  <MessageBanner message={session.error} /><Button title="Se déconnecter" loading={session.busy} onPress={session.signOut} /></ScreenLayout>;
 }
 export function EmployeeAppearanceScreen({ navigation }: EmployeeScreenProps<'EmployeeAppearance'>) { return <ScreenLayout title="Apparence" onBack={() => navigation.goBack()}><AppearanceSettings /></ScreenLayout>; }

@@ -1,3 +1,5 @@
+import { legalDocuments } from '../src/services/legal.service.js';
+const acceptedLegal = { version: legalDocuments.version, acceptedTerms: true, privacyNoticeProvided: true, atLeast14: true };
 import fs from 'node:fs/promises';
 import { api, prisma, resetDb, createUserWithToken } from './helpers.js';
 beforeEach(resetDb);
@@ -12,7 +14,7 @@ async function code(id) {
 test('registration verifies an expiring one-use code before issuing a session', async () => {
   process.env.REQUIRE_EMAIL_VERIFICATION = 'true';
   try {
-    const input = {
+    const input = { legal: acceptedLegal,
       email: 'verified@test.ca',
       password: 'Test1234',
       firstName: 'Test',

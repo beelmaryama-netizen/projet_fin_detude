@@ -10,9 +10,9 @@ describe('auth forms', () => {
     for (const code of ['', '12345', '1234567', '12x456', '１２３４５６']) expect(codeSchema.safeParse({ code }).success).toBe(false);
   });
   it('rejects password mismatch, empty names and malformed phone numbers', () => {
-    const valid = { firstName: 'Léa', lastName: 'Martin', email: 'lea@example.ca', phone: '+1 (514) 555-0123', password: 'MagicPro!2026', confirmPassword: 'MagicPro!2026' };
+    const valid = { acceptedTerms: true, atLeast14: true, firstName: 'Léa', lastName: 'Martin', email: 'lea@example.ca', phone: '+1 (514) 555-0123', password: 'MagicPro!2026', confirmPassword: 'MagicPro!2026' };
     expect(registerSchema.safeParse(valid).success).toBe(true);
-    for (const bad of [{ confirmPassword: 'different' }, { firstName: ' ' }, { phone: '123' }, { phone: 'call-me-5145550123' }]) {
+    for (const bad of [{ acceptedTerms: false }, { atLeast14: false }, { acceptedTerms: undefined }, { confirmPassword: 'different' }, { firstName: ' ' }, { phone: '123' }, { phone: 'call-me-5145550123' }]) {
       expect(registerSchema.safeParse({ ...valid, ...bad }).success).toBe(false);
     }
   });

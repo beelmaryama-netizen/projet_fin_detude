@@ -65,8 +65,9 @@ export const apiAuthService: Omit<AuthService, 'register'> & {
       email: input.email.trim().toLowerCase(),
       password: input.password,
     }),
-  register: ({ firstName, lastName, email, password, phone }) =>
+  register: ({ firstName, lastName, email, password, phone, legal }) =>
     authenticate('/auth/register', {
+      legal,
       firstName,
       lastName,
       email: email.trim().toLowerCase(),

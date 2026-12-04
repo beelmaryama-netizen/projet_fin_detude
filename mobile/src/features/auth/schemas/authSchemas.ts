@@ -17,6 +17,8 @@ export const loginSchema = z.object({
   password: z.string().min(1, 'Saisissez votre mot de passe.'),
 });
 export const registerSchema = z.object({
+  acceptedTerms: z.boolean().refine(value => value, 'Acceptez les conditions d’utilisation.'),
+  atLeast14: z.boolean().refine(value => value, 'Vous devez avoir au moins 14 ans.'),
   firstName: z.string().trim().min(1, 'Saisissez votre prénom.').max(80),
   lastName: z.string().trim().min(1, 'Saisissez votre nom.').max(80),
   email: emailSchema,

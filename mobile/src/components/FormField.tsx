@@ -1,5 +1,6 @@
 import { forwardRef, useId, useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import { Platform, Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import { passwordAutofill } from './passwordAutofill';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { AppText } from './AppText';
 import { fonts, radii, spacing, type ThemeColors } from '../theme/tokens';
@@ -23,7 +24,7 @@ export const FormField = forwardRef<TextInput, FormFieldProps>(function FormFiel
   return <View style={styles.group}>
     <AppText variant="label" nativeID={`${id}-label`}>{label}</AppText>
     <View style={[styles.control, focused && styles.focused, !!error && styles.invalid]}>
-      <TextInput ref={ref} {...props} accessibilityLabel={label} accessibilityLabelledBy={`${id}-label`}
+      <TextInput ref={ref} {...props} {...passwordAutofill(Platform.OS, props, password || secureTextEntry)} accessibilityLabel={label} accessibilityLabelledBy={`${id}-label`}
         accessibilityHint={error ?? hint} placeholderTextColor={colors.muted}
         keyboardAppearance={dark ? "dark" : "light"}
         selectionColor={colors.primary}

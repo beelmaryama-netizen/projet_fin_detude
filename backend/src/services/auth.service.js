@@ -1,4 +1,5 @@
 import bcrypt from 'bcrypt';
+import { legalAcceptance } from './legal.service.js';
 import { createChallenge } from './challenges.service.js';
 import { prisma } from '../config/prisma.js';
 import { AppError } from '../utils/AppError.js';
@@ -28,13 +29,16 @@ export async function register({
   firstName,
   lastName,
   phone,
+  legal,
 }) {
+  const acceptance = legalAcceptance(legal);
   const exists = await prisma.user.findUnique({ where: { email } });
   if (exists) throw new AppError(409, 'Email déjà utilisé');
 
   const user = await prisma.user.create({
     data: {
       email,
+      legalAcceptance: acceptance,
       firstName,
       lastName,
       phone,

@@ -1,0 +1,23 @@
+import { useState } from 'react';
+import { Modal, Pressable, View } from 'react-native';
+import { AuthLayout } from '../auth/components/AuthLayout';
+import { AppText } from '../../components/AppText';
+import { Button } from '../../components/Button';
+import { FormField } from '../../components/FormField';
+import { MessageBanner } from '../../components/MessageBanner';
+import { useAppTheme } from '../../theme/ThemeProvider';
+import { useDeletionRequest } from './useDeletionRequest';
+import documents from './documents.json';
+export function LegalCheckbox({ checked, onChange, label, disabled = false }: { checked: boolean; onChange: (value: boolean) => void; label: string; disabled?: boolean }) {
+  const { colors } = useAppTheme();
+  return <Pressable accessibilityRole="checkbox" accessibilityLabel={label} accessibilityState={{ checked, disabled }} disabled={disabled} onPress={() => onChange(!checked)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48 }}><View style={{ width: 24, height: 24, borderWidth: 2, borderColor: colors.primary, borderRadius: 4, alignItems: 'center', justifyContent: 'center' }}><AppText>{checked ? '✓' : ''}</AppText></View><AppText style={{ flex: 1 }}>{label}</AppText></Pressable>;
+}
+function DeletionForm() {
+  const state = useDeletionRequest();
+  if (state.submit.data) return <><MessageBanner tone="success" message={`Demande enregistrée. Référence : ${state.submit.data.id}`} /><AppText>Votre demande est transmise à l’équipe. Votre compte et vos données ne sont pas encore supprimés. Le résultat et les éventuelles obligations de conservation vous seront communiqués. Une réservation existante n’est pas automatiquement annulée.</AppText>{state.submit.data.reply && <AppText>{state.submit.data.reply}</AppText>}</>;
+  return <><AppText>Demandez la suppression de votre compte et des données associées. Un code envoyé au courriel du compte permet de vérifier votre identité. L’équipe traitera la demande et les éventuelles obligations de conservation. Aucun document d’identité n’est demandé ici.</AppText><FormField label="Courriel du compte" value={state.email} onChangeText={value => { state.setEmail(value); state.start.reset(); state.setCode(''); }} autoCapitalize="none" keyboardType="email-address" editable={!state.busy} /><Button title="Recevoir un code" onPress={() => state.start.mutate()} loading={state.start.isPending} disabled={state.busy || !state.email.trim()} />{state.start.data && <><AppText>Si un compte actif correspond, un code a été envoyé. Patientez une minute avant un nouvel envoi.</AppText><FormField label="Code de vérification" value={state.code} onChangeText={state.setCode} maxLength={6} keyboardType="number-pad" autoComplete="one-time-code" editable={!state.busy} /><LegalCheckbox checked={state.confirmed} onChange={state.setConfirmed} disabled={state.busy} label="Je demande la suppression de mon compte et des données associées." /><Button title="Confirmer ma demande de suppression" disabled={!state.confirmed || !/^\d{6}$/.test(state.code) || state.busy} loading={state.submit.isPending} onPress={() => state.submit.mutate()} /></>}<MessageBanner message={state.start.error?.message ?? state.submit.error?.message} /></>;
+}
+export function LegalCenter({ compact = false }: { compact?: boolean }) {
+  const [page, setPage] = useState<'menu' | 'terms' | 'privacy' | 'delete'>();
+  return <><Button title={compact ? 'Conditions d’utilisation et confidentialité' : 'Confidentialité et compte'} variant="link" onPress={() => setPage('menu')} /><Modal visible={!!page} animationType="slide" onRequestClose={() => setPage(undefined)}><AuthLayout title={page === 'terms' ? documents.terms.title : page === 'privacy' ? documents.privacy.title : page === 'delete' ? 'Suppression du compte' : 'Confidentialité et compte'} subtitle="MagicPro · Ménage Montréal / Magique Pro" onBack={() => setPage(undefined)}>{page === 'menu' ? <><Button title="Conditions d’utilisation" variant="secondary" onPress={() => setPage('terms')} /><Button title="Politique de confidentialité" variant="secondary" onPress={() => setPage('privacy')} /><Button title="Demander la suppression de mon compte" variant="secondary" onPress={() => setPage('delete')} /></> : page === 'delete' ? <DeletionForm /> : page ? <><AppText variant="caption">Version {documents.version}{documents.status === 'draft' ? ' · Texte provisoire avant lancement' : ''}</AppText>{documents[page].sections.map(([title, text]) => <View key={title} style={{ gap: 8 }}><AppText variant="heading">{title}</AppText><AppText>{text}</AppText></View>)}<Button title="Retour aux documents" variant="secondary" onPress={() => setPage('menu')} /></> : null}</AuthLayout></Modal></>;
+}

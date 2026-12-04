@@ -1,3 +1,4 @@
+import { LegalCenter } from '../../legal/LegalCenter';
 import { apiMode } from '../../../services/api/config';
 import { adminActions } from '../services/apiAdminService';
 import { useAdminConnection } from '../hooks/useAdminConnection';
@@ -170,6 +171,7 @@ export function AdminHomeScreen() {
         <EmployerActionButton title="Tableau de bord" icon="home-outline" variant="secondary" onPress={() => openTab('dashboard')} /><EmployerActionButton title="Demandes des clients" icon="document-text-outline" variant="secondary" onPress={() => openRequests()} />
         {menuItems.map(item => <EmployerActionButton key={item.title} title={item.title} icon={item.icon} variant="secondary" onPress={() => navigate(item.route)} />)}
         {dashboard.error && <AppText accessibilityRole="alert" style={styles.error}>{dashboard.error}</AppText>}
+        <LegalCenter />
         <EmployerActionButton title="Se déconnecter" variant="link" icon="log-out-outline" onPress={dashboard.signOut} loading={dashboard.busy} />
       </>}
       {panel === 'period' && <View accessibilityRole="radiogroup" style={styles.section}>{(['week', 'month'] as const).map(value => <Pressable key={value} accessibilityRole="radio" accessibilityLabel={employerPeriodLabels[value]} accessibilityState={{ checked: period === value }} onPress={() => { setPeriod(value); setPanel(null); }} style={styles.option}><Ionicons name={period === value ? 'radio-button-on' : 'radio-button-off'} size={22} color={theme.blue} /><AppText style={styles.subtitle}>{employerPeriodLabels[value]}</AppText></Pressable>)}</View>}
