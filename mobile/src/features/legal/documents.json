@@ -1,0 +1,66 @@
+{
+  "version": "2026-12-04-draft-1",
+  "status": "draft",
+  "terms": {
+    "title": "Conditions d’utilisation",
+    "sections": [
+      [
+        "Éditeur et portée",
+        "MagicPro est une application de demande de services de ménage liée à Ménage Montréal / Magique Pro. Contact général publié : info@menagemontreal.ca, 514-984-4353. La raison sociale, l’adresse postale et les coordonnées du responsable de la confidentialité restent à confirmer avant publication."
+      ],
+      [
+        "Compte et âge",
+        "La création d’un compte client est réservée aux personnes déclarant avoir au moins 14 ans. Cette déclaration n’est pas une vérification d’identité. Un mineur doit disposer de la capacité et, lorsque nécessaire, des autorisations requises pour commander le service. Créer un compte ne constitue pas une réservation."
+      ],
+      [
+        "Demandes et réservations",
+        "Vous fournissez des renseignements exacts et devez être autorisé à demander une intervention dans les lieux indiqués. Une demande ne garantit ni un prix ni une disponibilité. Consultez l’offre, les taxes, la portée du service et les modalités présentées avant de l’accepter. Les règles commerciales d’annulation et de remboursement doivent être confirmées avant le lancement. Aucun frais nouveau n’est établi par ce document."
+      ],
+      [
+        "Usage et fichiers",
+        "Protégez vos accès et ne partagez pas votre compte. Ne téléversez que les photos et documents nécessaires et que vous êtes autorisé à transmettre. Évitez les visages, les enfants, les documents d’identité, les codes d’accès et les dossiers médicaux. Le service de nettoyage de cliniques ne nécessite pas de renseignements sur les patients."
+      ],
+      [
+        "Droits et assistance",
+        "Les droits impératifs prévus par les lois applicables demeurent applicables. Ces conditions ne les limitent pas et ne comportent aucune renonciation générale à un recours. Les questions sur une prestation peuvent être adressées au support de l’application."
+      ],
+      [
+        "Fermeture du compte",
+        "Vous pouvez demander la suppression du compte depuis Confidentialité et compte ou la page Web de suppression. Une demande est enregistrée et traitée par l’équipe ; elle n’efface pas instantanément les données et n’annule pas automatiquement une prestation déjà convenue. Les réservations en cours et toute conservation légalement nécessaire doivent être examinées."
+      ]
+    ]
+  },
+  "privacy": {
+    "title": "Politique de confidentialité",
+    "sections": [
+      [
+        "Version provisoire",
+        "Cette politique décrit la préparation actuelle de MagicPro et doit être complétée avant ouverture au public. L’identité légale, le responsable, les durées de conservation, les fournisseurs actifs et les lieux de traitement ne sont pas encore tous confirmés."
+      ],
+      [
+        "Renseignements et finalités",
+        "L’application traite les nom, courriel, téléphone, identifiants de compte, adresses de service, demandes, disponibilités, offres, réservations, messages de support et fichiers transmis pour gérer votre compte et organiser les prestations. Le serveur conserve une empreinte du mot de passe, des données de session, les vérifications et la version des conditions acceptées. Les appareils peuvent transmettre un jeton de notification lorsque cette fonction est activée."
+      ],
+      [
+        "Choix et permissions",
+        "Les permissions caméra, photos et notifications sont demandées selon les fonctions utilisées et peuvent être modifiées dans les réglages du téléphone. Ne fournissez pas de renseignements sensibles inutiles. La prise de connaissance de cette politique n’autorise ni publicité, ni vente de renseignements, ni réutilisation générale des photos. Aucun consentement marketing n’est recueilli avec les conditions."
+      ],
+      [
+        "Accès et fournisseurs",
+        "Les renseignements sont accessibles selon le rôle et le besoin opérationnel aux personnes qui gèrent et réalisent les services. Railway est envisagé pour l’API et la base. Les fournisseurs de courriel, stockage de fichiers et notifications et leurs régions doivent être confirmés avant production. Les transferts hors Québec doivent être évalués et encadrés avant leur activation."
+      ],
+      [
+        "Conservation et suppression",
+        "Les données du compte ne sont pas effacées automatiquement à la déconnexion. Vous pouvez demander leur suppression. L’équipe doit identifier les données à effacer, les fichiers, les copies chez les fournisseurs et les éventuelles pièces à conserver pour une obligation légale, puis vous informer du résultat et des exceptions. Le calendrier de conservation et le cycle des sauvegardes restent à approuver avant lancement."
+      ],
+      [
+        "Vos demandes",
+        "Utilisez le support pour demander l’accès, la rectification, une copie de vos renseignements ou le retrait d’un consentement applicable. Le contact général publié est info@menagemontreal.ca ; sa désignation comme contact officiel de confidentialité reste à confirmer. Une vérification de votre identité peut être nécessaire. La suppression peut être demandée dans l’application et sur le Web sans réinstallation."
+      ],
+      [
+        "Mineurs et mises à jour",
+        "L’inscription autonome est limitée à 14 ans et plus. Si des renseignements concernant un enfant plus jeune ont été transmis, contactez le support. Les modifications seront identifiées par une nouvelle version. L’acceptation des conditions ne vaut pas consentement à des finalités nouvelles sans information appropriée."
+      ]
+    ]
+  }
+}

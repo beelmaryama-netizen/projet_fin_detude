@@ -1,3 +1,4 @@
+import { LegalCenter } from '../../legal/LegalCenter';
 import { View } from 'react-native';
 import { ClientLayout } from '../components/ClientLayout';
 import { AppText } from '../../../components/AppText';
@@ -24,6 +25,7 @@ export function ClientProfileScreen({ navigation }: ClientTabScreenProps<'Client
     <Button title="Notifications" variant="secondary" icon="notifications-outline" onPress={() => navigation.navigate('NotificationPreferences')} />
     <Button title="Sécurité" variant="secondary" icon="shield-checkmark-outline" onPress={() => navigation.navigate('Security')} />
     <Button title="Aide / support" variant="secondary" icon="help-circle-outline" onPress={() => navigation.navigate('Support')} />
+    <LegalCenter />
     <MessageBanner message={session.error} /><Button title="Se déconnecter" variant="secondary" loading={session.busy} onPress={session.signOut} />
   </ClientLayout>;
 }

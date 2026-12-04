@@ -1,3 +1,5 @@
+import { legalDocuments } from '../src/services/legal.service.js';
+const acceptedLegal = { version: legalDocuments.version, acceptedTerms: true, privacyNoticeProvided: true, atLeast14: true };
 import { prisma, resetDb, createUserWithToken } from './helpers.js';
 import {
   socialChallenge,
@@ -17,7 +19,7 @@ test('social sign-in creates only clients and never links an existing email auto
     };
     const result = await socialLogin(
       'google',
-      { challengeId: challenge.challengeId, idToken: 'verified-by-unit-test' },
+      { legal: acceptedLegal, challengeId: challenge.challengeId, idToken: 'verified-by-unit-test' },
       async () => claims,
     );
     expect(result.user.role).toBe('CLIENT');
@@ -26,7 +28,7 @@ test('social sign-in creates only clients and never links an existing email auto
     await expect(
       socialLogin(
         'google',
-        { challengeId: challenge.challengeId, idToken: 'same' },
+        { legal: acceptedLegal, challengeId: challenge.challengeId, idToken: 'same' },
         async () => claims,
       ),
     ).rejects.toMatchObject({ status: 401 });

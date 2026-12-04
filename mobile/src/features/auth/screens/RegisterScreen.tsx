@@ -1,3 +1,6 @@
+import { Controller } from 'react-hook-form';
+import { LegalCenter, LegalCheckbox } from '../../legal/LegalCenter';
+import { AppText } from '../../../components/AppText';
 import { StyleSheet, View } from 'react-native';
 import type { AuthScreenProps } from '../../../navigation/types';
 import { AuthLayout } from '../components/AuthLayout';
@@ -46,8 +49,8 @@ export function RegisterScreen({ navigation }: AuthScreenProps<'Register'>) {
           name="email"
           label="Courriel"
           placeholder="vous@exemple.ca"
-          autoComplete="email"
-          textContentType="emailAddress"
+          autoComplete="username"
+          textContentType="username"
           keyboardType="email-address"
           autoCapitalize="none"
           autoCorrect={false}
@@ -96,6 +99,10 @@ export function RegisterScreen({ navigation }: AuthScreenProps<'Register'>) {
           }}
           editable={!auth.busy}
         />
+        <LegalCenter compact />
+        <AppText variant="caption">Consultez notre politique de confidentialité pour connaître l’utilisation de vos données.</AppText>
+        <Controller control={auth.form.control} name="acceptedTerms" render={({ field, fieldState }) => <><LegalCheckbox label="J’accepte les conditions d’utilisation." checked={field.value} onChange={field.onChange} disabled={auth.busy} /><MessageBanner message={fieldState.error?.message} /></>} />
+        <Controller control={auth.form.control} name="atLeast14" render={({ field, fieldState }) => <><LegalCheckbox label="Je confirme avoir au moins 14 ans." checked={field.value} onChange={field.onChange} disabled={auth.busy} /><MessageBanner message={fieldState.error?.message} /></>} />
         <MessageBanner message={auth.error} />
         <Button
           title="Créer mon compte"
@@ -105,11 +112,7 @@ export function RegisterScreen({ navigation }: AuthScreenProps<'Register'>) {
           icon="arrow-forward"
         />
       </View>
-      <SocialButtons
-        onPress={auth.socialLogin}
-        pending={auth.pendingProvider}
-        disabled={auth.busy}
-      />
+
       <Button
         title="J’ai déjà un compte"
         variant="link"

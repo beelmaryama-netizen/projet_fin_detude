@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { legalSchema } from './legal.validator.js';
 
 export const password = z
   .string()
@@ -9,6 +10,7 @@ export const password = z
 const email = z.string().trim().toLowerCase().email('Email invalide');
 
 export const registerSchema = z.object({
+  legal: legalSchema,
   email,
   password,
   firstName: z.string().trim().min(1).max(100),

@@ -1,4 +1,5 @@
 /// <reference types="node" />
+import legalDocuments from '../../features/legal/documents.json';
 import { expect, it, vi } from 'vitest';
 vi.mock('./config', () => ({
   apiMode: true,
@@ -42,6 +43,7 @@ it.skipIf(process.env.MAGICPRO_LIVE_TEST !== '1')(
       return code;
     };
     const registration = await apiAuthService.register({
+      legal: { version: legalDocuments.version, acceptedTerms: true, privacyNoticeProvided: true, atLeast14: true },
       email,
       password: 'ClientLive!2026',
       firstName: 'Test',

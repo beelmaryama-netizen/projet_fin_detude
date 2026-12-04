@@ -119,7 +119,7 @@ export async function consumeCode(id, code, purposes, ownerId) {
       : null;
     if (
       !user ||
-      user.status !== 'ACTIVE' ||
+      (user.status !== 'ACTIVE' && row.purpose !== 'account-deletion') ||
       (row.payload?.version ?? 0) !== user.tokenVersion
     )
       return {};

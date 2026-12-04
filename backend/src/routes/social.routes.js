@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { legalSchema } from '../validators/legal.validator.js';
 import { z } from 'zod';
 import { authLimiter } from '../middlewares/rateLimit.js';
 import { validate } from '../middlewares/validate.js';
@@ -21,6 +22,7 @@ for (const provider of ['google', 'apple']) {
     authLimiter,
     validate(
       z.object({
+        legal: legalSchema.optional(),
         challengeId: z.string().uuid(),
         idToken: z.string().min(50).max(10000),
         firstName: z.string().max(100).optional(),

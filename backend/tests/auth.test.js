@@ -1,3 +1,5 @@
+import { legalDocuments } from '../src/services/legal.service.js';
+const acceptedLegal = { version: legalDocuments.version, acceptedTerms: true, privacyNoticeProvided: true, atLeast14: true };
 import { api, resetDb, createUser, prisma } from './helpers.js';
 
 beforeEach(resetDb);
@@ -5,7 +7,7 @@ afterAll(() => prisma.$disconnect());
 
 describe('POST /api/auth/register', () => {
   test('crée toujours un CLIENT même si role=ADMIN est envoyé', async () => {
-    const res = await api().post('/api/auth/register').send({
+    const res = await api().post('/api/auth/register').send({ legal: acceptedLegal,
       email: 'hacker@test.ca',
       password: 'Test1234',
       firstName: 'Ha',
@@ -21,7 +23,7 @@ describe('POST /api/auth/register', () => {
 
   test('refuse un email déjà utilisé (409)', async () => {
     const user = await createUser();
-    const res = await api().post('/api/auth/register').send({
+    const res = await api().post('/api/auth/register').send({ legal: acceptedLegal,
       email: user.email,
       password: 'Test1234',
       firstName: 'A',
@@ -31,7 +33,7 @@ describe('POST /api/auth/register', () => {
   });
 
   test('refuse un mot de passe faible (400)', async () => {
-    const res = await api().post('/api/auth/register').send({
+    const res = await api().post('/api/auth/register').send({ legal: acceptedLegal,
       email: 'faible@test.ca',
       password: '123',
       firstName: 'A',

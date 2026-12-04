@@ -1,3 +1,4 @@
+import legalDocuments from '../../legal/documents.json';
 import { useMutation } from '@tanstack/react-query';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -38,9 +39,9 @@ export function useLogin(initialEmail = '') {
 export function useRegistration() {
   const { complete, navigation } = useAuthCompletion();
   const form = useForm<RegisterForm>({ resolver: zodResolver(registerSchema), mode: 'onTouched',
-    defaultValues: { firstName: '', lastName: '', email: '', phone: '', password: '', confirmPassword: '' } });
+    defaultValues: { acceptedTerms: false, atLeast14: false, firstName: '', lastName: '', email: '', phone: '', password: '', confirmPassword: '' } });
   const register = useMutation({
-    mutationFn: async ({ confirmPassword: _confirmation, ...input }: RegisterForm) => await authService.register(input),
+    mutationFn: async ({ confirmPassword: _confirmation, acceptedTerms, atLeast14, ...input }: RegisterForm) => await authService.register({ ...input, legal: { version: legalDocuments.version, acceptedTerms, atLeast14, privacyNoticeProvided: true } }),
     onSuccess: challenge => {
       form.reset({ ...form.getValues(), password: '', confirmPassword: '' });
       if ('kind' in challenge) complete(challenge);
