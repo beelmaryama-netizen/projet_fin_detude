@@ -28,6 +28,21 @@ describe('request draft isolation and photos', () => {
     useAuthStore.getState().clearSession();
     expect(useRequestDraftStore.getState()).toMatchObject({ ownerId: null, category: null, photos: [] });
   });
+  it('restores the custom request draft when returning to Other', () => {
+    useAuthStore.getState().setSession(session('a'));
+    const draft = useRequestDraftStore.getState();
+    draft.setCategory('OTHER');
+    draft.updateOther({ description: 'Remettre le sous-sol en état après travaux.' });
+    draft.addPhotos([photo('other')]);
+    draft.setCategory('INDUSTRIAL');
+    expect(useRequestDraftStore.getState().other.description).toBe('');
+    expect(useRequestDraftStore.getState().photos).toHaveLength(0);
+    draft.setCategory('OTHER');
+    expect(useRequestDraftStore.getState().other.description).toBe('Remettre le sous-sol en état après travaux.');
+    expect(useRequestDraftStore.getState().photos).toEqual([photo('other')]);
+    useAuthStore.getState().setSession(session('b'));
+    expect(useRequestDraftStore.getState().other.description).toBe('');
+  });
   it('deduplicates and caps photos at five, then permits replacing a removed photo', () => {
     const draft = useRequestDraftStore.getState();
     expect(draft.addPhotos([photo('1'), photo('1'), photo('2')])).toBe(2);

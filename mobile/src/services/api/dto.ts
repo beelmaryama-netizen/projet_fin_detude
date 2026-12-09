@@ -1,8 +1,9 @@
 import type { User } from '../../types/identity';
 import type {
-  RequestDetails,
+  ResidentialDetails,
   SchedulePreferences,
 } from '../../features/requests/types/request';
+import type { BusinessCategory, BusinessDetails } from '../../features/requests/types/business';
 export interface AddressDto {
   id: string;
   label: string;
@@ -40,18 +41,24 @@ export interface DocumentDto {
   size: number;
   mimeType: 'application/pdf';
 }
+type RequestUiDetails = (
+  | { category: 'RESIDENTIAL'; residential: ResidentialDetails }
+  | { category: BusinessCategory; business: BusinessDetails }
+  | { category: 'OTHER' }
+) & { schedule?: SchedulePreferences };
+
 export interface RequestDto {
   documents?: DocumentDto[];
   id: string;
   clientId: string;
-  requestType: 'RESIDENTIAL' | 'BUSINESS';
+  requestType: 'RESIDENTIAL' | 'BUSINESS' | 'OTHER';
   status: string;
   createdAt: string;
   updatedAt: string;
   description?: string | null;
   address: AddressDto;
   client?: UserDto;
-  uiDetails?: (RequestDetails & { schedule?: SchedulePreferences }) | null;
+  uiDetails?: RequestUiDetails | null;
   residentialDetails?: {
     housingType: 'APARTMENT' | 'HOUSE' | 'CONDO' | 'OTHER';
     bedrooms: number;
@@ -100,7 +107,7 @@ export interface AppointmentDto {
   scheduledEnd?: string | null;
   status: string;
   clientNotes?: string | null;
-  request: Pick<RequestDto, 'id' | 'requestType' | 'address'> & {
+  request: Pick<RequestDto, 'id' | 'requestType' | 'address' | 'description'> & {
     client?: UserDto;
   };
   team?: string[];

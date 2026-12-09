@@ -53,6 +53,36 @@ describe('shared client/admin/employee workflow', () => {
   useAdminStore.setState(s => ({ employees: s.employees.map(e => e.id === 'EMP-001' ? { ...e, workingHours: { days: [], start: '08:00', end: '18:00' } } : e) }));
   expect(useAdminStore.getState().assignMission(mission.id, 'EMP-001').ok).toBe(false);
  });
+ it('carries a custom request and its address through the shared workflow', async () => {
+  const clients = createMockClientServices({ latency: 0 });
+  clients.connect(clientBridge);
+  const address = await clients.addresses.save(client, {
+   label: 'Autre', street: '75 rue Exemple', unit: '', city: 'Montréal', province: 'QC',
+   postalCode: 'H2X 3K2', isDefault: true, accessNotes: '',
+  });
+  const description = 'Nettoyer un sous-sol après rénovation.';
+  const submission: RequestSubmission = {
+   category: 'OTHER', other: { description }, documents: [], photos: [],
+   schedule: { ...input().schedule, addressId: address.id }, submissionKey: 'other-journey',
+  };
+  await expect(clients.requests.create(client, { ...submission, schedule: { ...submission.schedule, addressId: '' } })).rejects.toThrow();
+  const request = await clients.requests.create(client, submission);
+  expect(request.address?.id).toBe(address.id);
+  expect(useAdminStore.getState().requests.find(item => item.id === request.id)).toMatchObject({
+   category: 'OTHER', description, location: '75 rue Exemple, Montréal, QC H2X 3K2',
+  });
+
+  const estimate = useAdminStore.getState().saveEstimate({
+   requestId: request.id, durationHours: 2, employeeCount: 1, subtotal: '100', taxPercent: '15',
+   date: day(), startTime: '09:00', endTime: '11:00', validityHours: 48, notes: '',
+  });
+  if (!estimate.ok) throw Error(estimate.error);
+  expect(useAdminStore.getState().sendOffer(estimate.value.id).ok).toBe(true);
+  const reservation = await clients.quotes.accept(client, estimate.value.id);
+  expect(reservation.summary).toBe(description);
+  const mission = useAdminStore.getState().missions.find(item => item.offerId === estimate.value.id);
+  expect(mission?.checklist.map(item => item.label)).toContain('Réaliser la prestation convenue');
+ });
  it('converts Toronto times independently from device timezone and DST', () => {
   expect(torontoInstant('2026-07-10', '09:00')).toBe('2026-07-10T13:00:00.000Z');
   expect(torontoInstant('2026-12-10', '09:00')).toBe('2026-12-10T14:00:00.000Z');

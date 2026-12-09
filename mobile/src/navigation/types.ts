@@ -2,7 +2,6 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { Challenge } from '../features/auth/types/auth';
 import type { CompositeScreenProps, NavigatorScreenParams } from '@react-navigation/native';
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
-import type { RequestCategory } from '../features/requests/types/request';
 
 export type AuthStackParamList = {
   Splash: undefined;
@@ -25,7 +24,7 @@ export type ClientStackParamList = {
   BusinessRequest: { step: 0 | 1 | 2 | 3 | 4 | 5 };
   ResidentialPropertyDetailsScreen: undefined;
   ResidentialServices: undefined;
-  RequestFlowPlaceholder: { category: RequestCategory };
+  OtherRequestDetails: undefined;
   ResidentialSchedulePreferences: undefined;
   RequestReview: undefined;
   RequestSubmitted: { id: string };

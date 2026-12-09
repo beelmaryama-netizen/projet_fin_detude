@@ -17,6 +17,7 @@ import type {
 } from '../../../services/api/dto';
 import { useAdminStore, enableSharedWorkspace } from '../store/adminStore';
 import { useAuthStore } from '../../../store/authStore';
+import { otherChecklistLabel } from '../../requests/types/request';
 import type {
   AdminData,
   AdminOffer,
@@ -214,11 +215,7 @@ export async function loadAdminData() {
         address: requests.find((r) => r.clientId === u.id)?.address
           ? addressText(requests.find((r) => r.clientId === u.id)!.address)
           : '',
-        kind: requests.some(
-          (r) => r.clientId === u.id && r.requestType === 'BUSINESS',
-        )
-          ? 'Entreprise'
-          : 'Résidentiel',
+        kind: clientKind(requests.filter(r => r.clientId === u.id)),
         requestIds: requests
           .filter((r) => r.clientId === u.id)
           .map((r) => r.id),
@@ -233,6 +230,12 @@ export async function loadAdminData() {
   useAdminStore.setState({ ...data, ownerId: owner.id });
   useSupportStore.setState({ tickets });
 }
+function clientKind(requests: RequestDto[]): AdminData['clients'][number]['kind'] {
+  if (requests.some(request => request.requestType === 'BUSINESS')) return 'Entreprise';
+  if (requests.some(request => request.requestType === 'RESIDENTIAL')) return 'Résidentiel';
+  return requests.some(request => request.requestType === 'OTHER') ? 'Autre' : 'Résidentiel';
+}
+
 async function refreshAfterMutation() {
   try {
     await loadAdminData();
@@ -289,7 +292,9 @@ async function ensureMission(id: string) {
   const items =
     dossier?.category === 'RESIDENTIAL'
       ? dossier.residential.services
-      : dossier?.business.zones;
+      : dossier?.category === 'OTHER'
+        ? [otherChecklistLabel]
+        : dossier?.business.zones;
   if (!mission.checklistItems.length && items?.length)
     await request('POST', '/missions/' + mission.id + '/checklist', { items });
   return mission.id;

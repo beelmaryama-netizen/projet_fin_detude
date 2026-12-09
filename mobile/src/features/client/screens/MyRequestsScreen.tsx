@@ -8,7 +8,8 @@ import { FilterTabs } from '../../../components/FilterTabs';
 import { AsyncState, EmptyState } from '../../../components/AsyncState';
 import { useClientQuery } from '../hooks/useClientData';
 import { requestService } from '../services/clientServices';
-import { addressLabel, dateLabel, requestStatusLabels } from '../services/clientFormatters';
+import { dateLabel, requestAddressLabel, requestStatusLabels } from '../services/clientFormatters';
+import { requestDescription } from '../../requests/types/request';
 import { useRequestDraftStore } from '../../../store/requestDraftStore';
 import type { ClientTabScreenProps } from '../../../navigation/types';
 const filters = [{ value: 'all', label: 'Toutes' }, { value: 'review', label: 'En analyse' }, { value: 'quotes', label: 'Offre reçue' }, { value: 'accepted', label: 'Acceptées' }, { value: 'closed', label: 'Fermées' }] as const;
@@ -22,7 +23,7 @@ export function MyRequestsScreen({ navigation }: ClientTabScreenProps<'ClientReq
     <FilterTabs options={filters} value={filter} onChange={setFilter} />
     <AsyncState query={query}>{requests.length ? requests.map(request => <Card key={request.id}>
       <StatusChip label={requestStatusLabels[request.status]} /><AppText variant="heading">{request.serviceTitle}</AppText><AppText variant="caption">Créée le {dateLabel(request.createdAt)} · {request.id}</AppText>
-      <AppText>{request.category === 'RESIDENTIAL' ? addressLabel(request.address) : request.business.siteAddress}</AppText><AppText numberOfLines={3}>{(request.category === 'RESIDENTIAL' ? request.residential.description : request.business.description) || 'Demande de nettoyage.'}</AppText>
+      <AppText>{requestAddressLabel(request)}</AppText><AppText numberOfLines={3}>{requestDescription(request) || 'Demande de nettoyage.'}</AppText>
       <Button title="Voir les détails" variant="secondary" onPress={() => navigation.navigate('RequestDetails', { id: request.id })} />
     </Card>) : <EmptyState title="Aucune demande" description="Aucune demande ne correspond à ce filtre." action="Demander un service" onAction={() => navigation.navigate('RequestTypeScreen')} />}</AsyncState>
   </ClientLayout>;

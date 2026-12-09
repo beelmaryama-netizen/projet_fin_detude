@@ -32,6 +32,7 @@ const employeeFilters = [
 ] as const;
 const clientFilters = [
   { value: 'all', label: 'Tous' }, { value: 'Résidentiel', label: 'Résidentiels' }, { value: 'Entreprise', label: 'Entreprises' },
+  { value: 'Autre', label: 'Autres' },
 ] as const;
 const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('fr-CA').trim();
 const employeeName = (employee: AdminEmployee) => `${employee.firstName} ${employee.lastName}`.trim();
@@ -242,7 +243,7 @@ function Clients({ store, onBack, onNavigate }: DirectoryProps) {
     <AppText style={s.muted}>{clients.length} client{clients.length > 1 ? 's' : ''} affiché{clients.length > 1 ? 's' : ''} · Données de démonstration</AppText>
     {clients.length === 0 && <AdminEmpty title="Aucun client trouvé" message="Essayez un autre terme ou retirez le filtre." action={<EmployerActionButton title="Réinitialiser la recherche" variant="secondary" onPress={() => { setSearch(''); setFilter('all'); }} />} />}
     {clients.map(client => <AdminCard key={client.id}>
-      <AdminBadge label={client.kind} tone={client.kind === 'Entreprise' ? 'blue' : 'green'} />
+      <AdminBadge label={client.kind} tone={client.kind === 'Entreprise' ? 'blue' : client.kind === 'Autre' ? 'muted' : 'green'} />
       <AppText style={s.heading}>{client.name}</AppText>
       <AppText style={s.muted}>{client.email}</AppText>
       <AppText style={s.text}>{client.address || 'Adresse non renseignée'}</AppText>
@@ -271,7 +272,7 @@ function ClientDetails({ store, clientId, onBack, onNavigate }: DirectoryProps &
   }
   return <AdminPage title={client.name} subtitle="Fiche client et historique des prestations" onBack={onBack}>
     <AdminCard>
-      <AdminBadge label={client.kind} tone={client.kind === 'Entreprise' ? 'blue' : 'green'} />
+      <AdminBadge label={client.kind} tone={client.kind === 'Entreprise' ? 'blue' : client.kind === 'Autre' ? 'muted' : 'green'} />
       <AdminDetail label="Courriel" value={client.email || 'Non renseigné'} />
       <AdminDetail label="Téléphone" value={client.phone || 'Non renseigné'} />
       <AdminDetail label="Adresse" value={client.address || 'Non renseignée'} />

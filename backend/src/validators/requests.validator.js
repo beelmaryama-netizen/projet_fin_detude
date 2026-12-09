@@ -31,18 +31,34 @@ const business = z.object({
   constraints: z.string().trim().max(5000).optional(),
 });
 
+const scheduleDetails = z.record(z.string(), z.unknown()).optional();
+const uiDetailsSize = (value) => JSON.stringify(value).length <= 30000;
 const base = {
   addressId: z.string().uuid('addressId invalide'),
   submissionKey: z.string().min(1).max(150).optional(),
-  uiDetails: z.object({ category: z.enum(['RESIDENTIAL', 'COMMERCIAL', 'INDUSTRIAL', 'MEDICAL']), residential: z.record(z.string(), z.unknown()).optional(), business: z.record(z.string(), z.unknown()).optional(), schedule: z.record(z.string(), z.unknown()).optional() }).refine(value => JSON.stringify(value).length <= 30000, 'Détails trop volumineux').optional(),
+  uiDetails: z.object({
+    category: z.enum(['RESIDENTIAL', 'COMMERCIAL', 'INDUSTRIAL', 'MEDICAL']),
+    residential: z.record(z.string(), z.unknown()).optional(),
+    business: z.record(z.string(), z.unknown()).optional(),
+    schedule: scheduleDetails,
+  }).refine(uiDetailsSize, 'Détails trop volumineux').optional(),
   description: z.string().trim().max(5000).optional(),
   availabilities,
 };
 
-// Le type de demande décide quel bloc de détails est obligatoire
+// Le type de demande décide quels détails sont obligatoires.
 export const createRequestSchema = z.discriminatedUnion('requestType', [
   z.object({ requestType: z.literal('RESIDENTIAL'), ...base, residential }),
   z.object({ requestType: z.literal('BUSINESS'), ...base, business }),
+  z.object({
+    requestType: z.literal('OTHER'),
+    ...base,
+    description: z.string().trim().min(10, 'Décrivez votre besoin en au moins 10 caractères').max(500),
+    uiDetails: z.object({
+      category: z.literal('OTHER'),
+      schedule: scheduleDetails,
+    }).refine(uiDetailsSize, 'Détails trop volumineux').optional(),
+  }),
 ]);
 
 export const updateStatusSchema = z.object({
@@ -60,7 +76,7 @@ export const updateStatusSchema = z.object({
 
 export const listRequestsQuerySchema = z.object({
   status: updateStatusSchema.shape.status.optional(),
-  requestType: z.enum(['RESIDENTIAL', 'BUSINESS']).optional(),
+  requestType: z.enum(['RESIDENTIAL', 'BUSINESS', 'OTHER']).optional(),
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(50).default(20),
 });

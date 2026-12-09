@@ -1,7 +1,7 @@
 import { businessSchemaFor, requestDocumentsSchema } from './businessSchema';
 import { z } from 'zod';
 import { todayLocal } from '../../client/services/clientFormatters';
-import { residentialDetailsSchema, requestPhotosSchema } from './requestSchemas';
+import { otherDetailsSchema, residentialDetailsSchema, requestPhotosSchema } from './requestSchemas';
 export const scheduleSchema = z.object({
   availabilities: z.array(z.object({
     date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Format : AAAA-MM-JJ.')
@@ -13,4 +13,16 @@ export const scheduleSchema = z.object({
   instructions: z.string().max(1000), accessNotes: z.string().max(500), addressId: z.string(),
 });
 const common = { photos: requestPhotosSchema, schedule: scheduleSchema, submissionKey: z.string().min(1) };
-export const requestSubmissionSchema = z.discriminatedUnion('category', [z.object({ ...common, category: z.literal('RESIDENTIAL'), residential: residentialDetailsSchema }), z.object({ ...common, category: z.literal('COMMERCIAL'), business: businessSchemaFor('COMMERCIAL'), documents: requestDocumentsSchema }), z.object({ ...common, category: z.literal('INDUSTRIAL'), business: businessSchemaFor('INDUSTRIAL'), documents: requestDocumentsSchema }), z.object({ ...common, category: z.literal('MEDICAL'), business: businessSchemaFor('MEDICAL'), documents: requestDocumentsSchema })]);
+export const requestSubmissionSchema = z.discriminatedUnion('category', [
+  z.object({ ...common, category: z.literal('RESIDENTIAL'), residential: residentialDetailsSchema }),
+  z.object({ ...common, category: z.literal('COMMERCIAL'), business: businessSchemaFor('COMMERCIAL'), documents: requestDocumentsSchema }),
+  z.object({ ...common, category: z.literal('INDUSTRIAL'), business: businessSchemaFor('INDUSTRIAL'), documents: requestDocumentsSchema }),
+  z.object({ ...common, category: z.literal('MEDICAL'), business: businessSchemaFor('MEDICAL'), documents: requestDocumentsSchema }),
+  z.object({
+    ...common,
+    category: z.literal('OTHER'),
+    other: otherDetailsSchema,
+    documents: requestDocumentsSchema,
+    schedule: scheduleSchema.extend({ addressId: z.string().min(1, 'Choisissez une adresse pour le service.') }),
+  }),
+]);

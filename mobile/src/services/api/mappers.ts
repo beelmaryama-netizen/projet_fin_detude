@@ -20,7 +20,9 @@ import {
 import {
   emptyResidentialDetails,
   emptySchedule,
+  type RequestDetails,
 } from '../../features/requests/types/request';
+import { categoryTitle } from '../../features/requests/data/requestCategories';
 export function addressFrom(dto: AddressDto): ClientAddress {
   return {
     id: dto.id,
@@ -66,55 +68,59 @@ export function toInstant(date: string, time: string) {
   }
   return new Date(guess).toISOString();
 }
-export function requestFrom(dto: RequestDto): ClientRequest {
+function requestDetailsFrom(dto: RequestDto): RequestDetails {
+  const ui = dto.uiDetails;
+  const documents = dto.documents ?? [];
+  if (dto.requestType === 'OTHER') {
+    return { category: 'OTHER', other: { description: dto.description ?? '' }, documents };
+  }
   const residential = dto.residentialDetails;
+  if (dto.requestType === 'RESIDENTIAL') {
+    if (ui?.category === 'RESIDENTIAL' && ui.residential)
+      return { category: ui.category, residential: ui.residential };
+    return {
+      category: 'RESIDENTIAL',
+      residential: {
+        ...emptyResidentialDetails(),
+        propertyType: residential?.housingType === 'OTHER' ? 'HOUSE' : residential?.housingType ?? 'HOUSE',
+        bedrooms: residential?.bedrooms ?? 0,
+        bathrooms: residential?.bathrooms ?? 0,
+        floors: residential?.floors ?? 1,
+        areaSqft: String(residential?.areaSqft ?? ''),
+        hasPets: residential?.hasPets ?? false,
+        description: dto.description ?? residential?.specialNotes ?? '',
+      },
+    };
+  }
+  if (ui && 'business' in ui && ui.business)
+    return { category: ui.category, business: ui.business, documents };
+
   const business = dto.businessDetails;
-  const details =
-    dto.uiDetails ??
-    (dto.requestType === 'RESIDENTIAL'
-      ? {
-          category: 'RESIDENTIAL' as const,
-          residential: {
-            ...emptyResidentialDetails(),
-            propertyType:
-              residential?.housingType === 'OTHER'
-                ? ('HOUSE' as const)
-                : (residential?.housingType ?? ('HOUSE' as const)),
-            bedrooms: residential?.bedrooms ?? 0,
-            bathrooms: residential?.bathrooms ?? 0,
-            floors: residential?.floors ?? 1,
-            areaSqft: String(residential?.areaSqft ?? ''),
-            hasPets: residential?.hasPets ?? false,
-            description: dto.description ?? residential?.specialNotes ?? '',
-          },
-        }
-      : {
-          category: 'COMMERCIAL' as const,
-          business: {
-            ...emptyBusinessDetails(),
-            establishmentType:
-              establishmentTypes.find((t) => t === business?.businessType) ??
-              ('Autre' as const),
-            companyName: business?.companyName ?? '',
-            areaSqft: String(business?.areaSqft ?? ''),
-            siteAddress: addressText(dto.address),
-            zones: businessZones.filter((zone) =>
-              business?.areasToClean?.includes(zone),
-            ),
-            description: business?.scopeDescription ?? '',
-            constraints: business?.constraints ?? '',
-            frequency:
-              (
-                {
-                  ONE_TIME: 'Ponctuel',
-                  WEEKLY: 'Hebdomadaire',
-                  DAILY: 'Quotidien',
-                  CUSTOM: 'Personnalisé',
-                } as const
-              )[business?.frequency as 'ONE_TIME'] ?? ('Ponctuel' as const),
-          },
-          documents: [],
-        });
+  const frequency = {
+    ONE_TIME: 'Ponctuel',
+    WEEKLY: 'Hebdomadaire',
+    DAILY: 'Quotidien',
+    CUSTOM: 'Personnalisé',
+  } as const;
+  return {
+    category: 'COMMERCIAL',
+    business: {
+      ...emptyBusinessDetails(),
+      establishmentType: establishmentTypes.find(type => type === business?.businessType) ?? 'Autre',
+      companyName: business?.companyName ?? '',
+      areaSqft: String(business?.areaSqft ?? ''),
+      siteAddress: addressText(dto.address),
+      zones: businessZones.filter(zone => business?.areasToClean?.includes(zone)),
+      description: business?.scopeDescription ?? '',
+      constraints: business?.constraints ?? '',
+      frequency: frequency[business?.frequency as keyof typeof frequency] ?? 'Ponctuel',
+    },
+    documents,
+  };
+}
+
+export function requestFrom(dto: RequestDto): ClientRequest {
+  const details = requestDetailsFrom(dto);
   const statuses: Record<string, ClientRequest['status']> = {
     NEW: 'NEW',
     UNDER_REVIEW: 'IN_REVIEW',
@@ -127,16 +133,8 @@ export function requestFrom(dto: RequestDto): ClientRequest {
   };
   return {
     ...details,
-    ...(details.category !== 'RESIDENTIAL'
-      ? { documents: dto.documents ?? details.documents ?? [] }
-      : {}),
     id: dto.id,
-    serviceTitle: {
-      RESIDENTIAL: 'Résidentiel',
-      COMMERCIAL: 'Commercial',
-      INDUSTRIAL: 'Industriel',
-      MEDICAL: 'Médical / Clinique',
-    }[details.category],
+    serviceTitle: categoryTitle(details.category),
     createdAt: dto.createdAt,
     status: statuses[dto.status] ?? 'NEW',
     photos: (dto.photos ?? []).map((p) => ({
@@ -191,6 +189,8 @@ export function quoteFrom(dto: QuoteDto, dossier: ClientRequest): ClientQuote {
     adminNote: dto.notes ?? '',
   };
 }
+const otherServiceTitle = 'Entretien sur mesure';
+
 export function appointmentFrom(dto: AppointmentDto): ClientReservation {
   return {
     id: dto.id,
@@ -206,10 +206,12 @@ export function appointmentFrom(dto: AppointmentDto): ClientReservation {
     serviceTitle:
       dto.request.requestType === 'RESIDENTIAL'
         ? 'Résidentiel'
-        : 'Entretien d’établissement',
+        : dto.request.requestType === 'OTHER'
+          ? otherServiceTitle
+          : 'Entretien d’établissement',
     address: addressText(dto.request.address),
     instructions: dto.clientNotes ?? '',
-    summary: '',
+    summary: dto.request.requestType === 'OTHER' ? dto.request.description ?? '' : '',
     cancellationDeadline: dto.scheduledStart
       ? new Date(Date.parse(dto.scheduledStart) - 86400000).toISOString()
       : '',
@@ -225,7 +227,9 @@ export function missionFrom(dto: MissionDto): EmployeeMission {
     title:
       r.requestType === 'RESIDENTIAL'
         ? 'Entretien résidentiel'
-        : 'Entretien d’établissement',
+        : r.requestType === 'OTHER'
+          ? otherServiceTitle
+          : 'Entretien d’établissement',
     status: dto.status as EmployeeMission['status'],
     startAt: dto.appointment.scheduledStart ?? '',
     endAt: dto.appointment.scheduledEnd ?? '',

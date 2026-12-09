@@ -26,7 +26,7 @@ import { ContactSupportScreen } from '../features/client/screens/ContactSupportS
 import { ResidentialSchedulePreferencesScreen } from '../features/requests/screens/ResidentialSchedulePreferencesScreen';
 import { RequestReviewScreen } from '../features/requests/screens/RequestReviewScreen';
 import { RequestSubmittedScreen } from '../features/requests/screens/RequestSubmittedScreen';
-import { ClientPlaceholderScreen } from '../features/client/screens/ClientPlaceholderScreen';
+import { OtherRequestDetailsScreen } from '../features/requests/screens/OtherRequestDetailsScreen';
 import { ReservationDetailsScreen } from '../features/client/screens/ReservationDetailsScreen';
 import { RequestTypeScreen } from '../features/requests/screens/RequestTypeScreen';
 import { ResidentialPropertyDetailsScreen } from '../features/requests/screens/ResidentialPropertyDetailsScreen';
@@ -60,7 +60,7 @@ export function ClientNavigator() {
     <Stack.Screen name="ResidentialServices" component={ResidentialServicesScreen} />
       <Stack.Screen name="ResidentialPropertyDetailsScreen" component={ResidentialPropertyDetailsScreen} />
     <Stack.Screen name="BusinessRequest" component={BusinessRequestScreen} />
-    <Stack.Screen name="RequestFlowPlaceholder" component={ClientPlaceholderScreen} />
+    <Stack.Screen name="OtherRequestDetails" component={OtherRequestDetailsScreen} />
     <Stack.Screen name="ResidentialSchedulePreferences" component={ResidentialSchedulePreferencesScreen} />
     <Stack.Screen name="RequestReview" component={RequestReviewScreen} />
     <Stack.Screen name="RequestSubmitted" component={RequestSubmittedScreen} />

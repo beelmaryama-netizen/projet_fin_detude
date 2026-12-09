@@ -15,3 +15,9 @@ export const residentialDetailsSchema = z.object({
   description: z.string().max(MAX_DESCRIPTION_LENGTH, 'La description est limitée à 500 caractères.'),
 });
 export const requestPhotosSchema = z.array(z.object({ id: z.string().min(1), uri: z.string().min(1), name: z.string() })).max(MAX_REQUEST_PHOTOS);
+
+export const otherDetailsSchema = z.object({
+  description: z.string().trim()
+    .min(10, 'Décrivez votre besoin en au moins 10 caractères.')
+    .max(MAX_DESCRIPTION_LENGTH, 'La description est limitée à 500 caractères.'),
+});

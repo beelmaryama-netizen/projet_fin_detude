@@ -13,6 +13,9 @@ export interface ResidentialDetails {
   parking?: string;
 }
 export interface RequestPhoto { id: string; uri: string; name: string }
+export interface OtherRequestDetails { description: string }
+export const emptyOtherDetails = (): OtherRequestDetails => ({ description: '' });
+export const otherChecklistLabel = 'Réaliser la prestation convenue';
 export type TimeSlot = 'MORNING' | 'AFTERNOON' | 'EVENING' | 'CUSTOM';
 export interface Availability { date: string; slot: TimeSlot | ''; startTime?: string; endTime?: string }
 export interface SchedulePreferences {
@@ -22,11 +25,19 @@ export interface SchedulePreferences {
   addressId: string;
 }
 export const emptySchedule = (): SchedulePreferences => ({ availabilities: [{ date: '', slot: '' }], instructions: '', accessNotes: '', addressId: '' });
-export type RequestDetails = { category: 'RESIDENTIAL'; residential: ResidentialDetails } | { category: BusinessCategory; business: BusinessDetails; documents: RequestDocument[] };
+export type RequestDetails =
+  | { category: 'RESIDENTIAL'; residential: ResidentialDetails }
+  | { category: BusinessCategory; business: BusinessDetails; documents: RequestDocument[] }
+  | { category: 'OTHER'; other: OtherRequestDetails; documents: RequestDocument[] };
 export type RequestSubmission = RequestDetails & {
   photos: RequestPhoto[];
   schedule: SchedulePreferences;
   submissionKey: string;
+}
+export function requestDescription(details: RequestDetails): string {
+  if (details.category === 'RESIDENTIAL') return details.residential.description;
+  if (details.category === 'OTHER') return details.other.description;
+  return details.business.description;
 }
 export const MAX_REQUEST_PHOTOS = 5;
 export const MAX_DESCRIPTION_LENGTH = 500;

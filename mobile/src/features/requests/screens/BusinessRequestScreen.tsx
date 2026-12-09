@@ -27,7 +27,7 @@ export function BusinessRequestScreen(props: ClientScreenProps<'BusinessRequest'
   if (!state.ready || !isBusinessCategory(state.category)) return null;
   const profile = businessProfiles[state.category];
   return <AuthLayout showFormLogo key={step} title={titles[step] ?? ''} subtitle={`${categoryTitle(state.category)} · ${step + 1} sur 6 — informations du site`}
-    onBack={state.back} progress={<RequestProgress activeStep={2} professional />}>
+    onBack={state.back} progress={<RequestProgress activeStep={2} variant="business" />}>
     {step === 0 && <Controller control={form.control} name="establishmentType" render={({ field, fieldState }) => <View style={{ gap: spacing.sm }} accessibilityRole="radiogroup" accessibilityLabel="Type d’établissement">
       <AppText variant="heading">{profile.question}</AppText>
       {profile.establishments.map(title => <SelectionCard key={title} title={title} icon="business-outline" selected={field.value === title} onPress={() => field.onChange(title)} />)}

@@ -38,7 +38,7 @@ async function access(user, id, edit = false, db = prisma) {
   if (
     edit &&
     (user.role !== 'CLIENT' ||
-      request.requestType !== 'BUSINESS' ||
+      !['BUSINESS', 'OTHER'].includes(request.requestType) ||
       !['NEW', 'UNDER_REVIEW', 'AWAITING_CLIENT'].includes(request.status))
   )
     throw new AppError(409, 'Documents non modifiables');

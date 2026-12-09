@@ -5,7 +5,8 @@ import type { ClientQuote, ClientRequest, RequestStatus } from '../features/clie
 import type { ClientReservation } from '../features/client/types/reservation';
 import type { EmployeeMission } from '../features/employee/types/employee';
 import { EmployeeServiceError } from '../features/employee/types/employee';
-import { addressLabel } from '../features/client/services/clientFormatters';
+import { requestAddressLabel } from '../features/client/services/clientFormatters';
+import { requestDescription } from '../features/requests/types/request';
 import type { User } from '../types/identity';
 const copy = <T,>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 export function torontoInstant(date: string, time: string): string {
@@ -18,15 +19,21 @@ export function torontoInstant(date: string, time: string): string {
  }
  return new Date(result).toISOString();
 }
-function requestAddress(request: ClientRequest) { return request.category === 'RESIDENTIAL' ? addressLabel(request.address) : request.business.siteAddress; }
+function additionalInstructions(request: ClientRequest) {
+  if (request.category === 'RESIDENTIAL') return request.residential.parking;
+  if (request.category === 'OTHER') return request.schedule.accessNotes;
+  return [request.business.constraints, request.business.equipment, request.business.allowedProducts, request.business.restrictedAreas].filter(Boolean).join('\n');
+}
 export const clientBridge: ClientBridge = {
  created(user, request) {
   const state = useAdminStore.getState();
   if (state.requests.some(r => r.id === request.id)) return;
   const client = state.clients.find(c => c.id === user.id);
+  const kind = 'business' in request || client?.kind === 'Entreprise' ? 'Entreprise'
+    : request.category === 'RESIDENTIAL' || client?.kind === 'Résidentiel' ? 'Résidentiel' : 'Autre';
   useAdminStore.setState({
-   requests: [{ id: request.id, clientId: user.id, dossier: copy(request), clientName: user.firstName + ' ' + user.lastName, serviceType: request.serviceTitle, category: request.category, submittedAt: request.createdAt, preferredDate: request.schedule.availabilities[0]?.date ?? '', location: requestAddress(request), description: request.category === 'RESIDENTIAL' ? request.residential.description : request.business.description, status: 'new' }, ...state.requests],
-   clients: client ? state.clients.map(c => c.id === user.id ? { ...c, requestIds: [...c.requestIds, request.id] } : c) : [{ id: user.id, name: user.firstName + ' ' + user.lastName, email: user.email, phone: user.phone ?? '', address: requestAddress(request), kind: request.category === 'RESIDENTIAL' ? 'Résidentiel' : 'Entreprise', requestIds: [request.id] }, ...state.clients],
+   requests: [{ id: request.id, clientId: user.id, dossier: copy(request), clientName: user.firstName + ' ' + user.lastName, serviceType: request.serviceTitle, category: request.category, submittedAt: request.createdAt, preferredDate: request.schedule.availabilities[0]?.date ?? '', location: requestAddressLabel(request), description: requestDescription(request), status: 'new' }, ...state.requests],
+   clients: client ? state.clients.map(c => c.id === user.id ? { ...c, kind, requestIds: [...c.requestIds, request.id] } : c) : [{ id: user.id, name: user.firstName + ' ' + user.lastName, email: user.email, phone: user.phone ?? '', address: requestAddressLabel(request), kind, requestIds: [request.id] }, ...state.clients],
   });
  },
  decision(user, quoteId, decision) {
@@ -85,7 +92,7 @@ export const employeeBridge: EmployeeBridge = {
   const state = useAdminStore.getState(); const employee = employeeFor(user);
   db.missions = state.missions.filter(m => assignedEmployees(m).includes(employee.id)).map(m => {
    const request = state.requests.find(r => r.id === m.requestId); const dossier = request?.dossier;
-   const instructions = dossier ? [dossier.schedule.instructions, dossier.category !== 'RESIDENTIAL' ? [dossier.business.constraints, dossier.business.equipment, dossier.business.allowedProducts, dossier.business.restrictedAreas].filter(Boolean).join('\n') : dossier.residential.parking].filter(Boolean).join('\n') : m.notes;
+   const instructions = dossier ? [dossier.schedule.instructions, additionalInstructions(dossier)].filter(Boolean).join('\n') : m.notes;
    const item: EmployeeMission = { id: m.id, title: request?.serviceType ?? 'Service', status: ({ unassigned: 'PLANNED', planned: 'PLANNED', 'in-progress': 'IN_PROGRESS', completed: 'COMPLETED', cancelled: 'CANCELLED' } as const)[m.status],
     startAt: torontoInstant(m.date, m.startTime), endAt: torontoInstant(m.date, m.endTime), address: request?.location ?? '', description: request?.description ?? '', instructions,
     accessNotes: dossier?.schedule.accessNotes ?? '', team: state.employees.filter(e => assignedEmployees(m).includes(e.id)).map(e => e.firstName + ' ' + e.lastName),

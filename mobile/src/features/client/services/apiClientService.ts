@@ -52,19 +52,10 @@ export const apiClientServices: ClientServices = {
           priority: i + 1,
         };
       });
-      const uiDetails =
-        input.category === 'RESIDENTIAL'
-          ? {
-              category: input.category,
-              residential: input.residential,
-              schedule,
-            }
-          : { category: input.category, business: input.business, schedule };
       const common = {
         submissionKey,
         addressId: schedule.addressId,
         availabilities,
-        uiDetails,
       };
       const payload =
         input.category === 'RESIDENTIAL'
@@ -72,6 +63,7 @@ export const apiClientServices: ClientServices = {
               ...common,
               requestType: 'RESIDENTIAL',
               description: input.residential.description,
+              uiDetails: { category: input.category, residential: input.residential, schedule },
               residential: {
                 housingType: input.residential.propertyType,
                 bedrooms: input.residential.bedrooms,
@@ -82,10 +74,18 @@ export const apiClientServices: ClientServices = {
                 specialNotes: schedule.instructions,
               },
             }
+          : input.category === 'OTHER'
+          ? {
+              ...common,
+              requestType: 'OTHER',
+              description: input.other.description,
+              uiDetails: { category: input.category, schedule },
+            }
           : {
               ...common,
               requestType: 'BUSINESS',
               description: input.business.description,
+              uiDetails: { category: input.category, business: input.business, schedule },
               business: {
                 businessType: input.business.establishmentType,
                 companyName: input.business.companyName,

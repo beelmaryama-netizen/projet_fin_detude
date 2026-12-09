@@ -87,6 +87,7 @@ enum AuthProvider {
 enum RequestType {
   RESIDENTIAL
   BUSINESS
+  OTHER
 }
 
 enum RequestStatus {

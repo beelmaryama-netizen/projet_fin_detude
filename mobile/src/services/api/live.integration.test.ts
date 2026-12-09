@@ -3,7 +3,7 @@ import legalDocuments from '../../features/legal/documents.json';
 import { expect, it, vi } from 'vitest';
 vi.mock('./config', () => ({
   apiMode: true,
-  apiBaseURL: 'http://127.0.0.1:3000/api',
+  apiBaseURL: process.env.MAGICPRO_LIVE_API_URL ?? 'http://127.0.0.1:3000/api',
 }));
 vi.mock('../tokenStorage', () => ({
   tokenStorage: {
@@ -116,7 +116,7 @@ it.skipIf(process.env.MAGICPRO_LIVE_TEST !== '1')(
         submissionKey: email + category,
       });
       expect(dossier.category).toBe(category);
-      if (dossier.category === 'RESIDENTIAL')
+      if (!('business' in dossier))
         throw Error('Catégorie professionnelle perdue');
       expect(dossier.business.establishmentType).toBe(establishmentType);
       expect(dossier.business.zones).toEqual([zone]);
@@ -126,6 +126,27 @@ it.skipIf(process.env.MAGICPRO_LIVE_TEST !== '1')(
     const photoUri =
       'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a1X8AAAAASUVORK5CYII=';
     const date = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
+    const other = await client.requests.create(user, {
+      category: 'OTHER',
+      other: { description: 'Nettoyage de la pièce après des travaux.' },
+      schedule: {
+        availabilities: [{ date, slot: 'MORNING' }],
+        addressId: address.id,
+        instructions: 'Utiliser des produits doux.',
+        accessNotes: 'Sonner au garage.',
+      },
+      photos: [{ id: 'other-photo', uri: photoUri, name: 'État des lieux' }],
+      documents: [{ id: 'other-plan', name: 'Plan.pdf', uri: pdfUri, size: 60, mimeType: 'application/pdf' }],
+      submissionKey: email + '-other',
+    });
+    if (other.category !== 'OTHER') throw Error('Catégorie Autre perdue');
+    expect(other.other.description).toBe('Nettoyage de la pièce après des travaux.');
+    expect(other.address?.id).toBe(address.id);
+    expect(other.schedule.accessNotes).toBe('Sonner au garage.');
+    expect(other.documents).toHaveLength(1);
+    expect(other.photos).toHaveLength(1);
+    expect((await fetch(other.documents[0]!.uri)).ok).toBe(true);
+    expect((await fetch(other.photos[0]!.uri)).ok).toBe(true);
     const created = await client.requests.create(user, {
       category: 'RESIDENTIAL',
       residential: {
@@ -161,6 +182,7 @@ it.skipIf(process.env.MAGICPRO_LIVE_TEST !== '1')(
       password: process.env.MAGICPRO_TEST_ADMIN_PASSWORD!,
     });
     await loadAdminData();
+    expect(useAdminStore.getState().requests.find(item => item.id === other.id)?.category).toBe('OTHER');
     const estimate = await adminActions.saveEstimate({
       requestId: created.id,
       durationHours: 2,
