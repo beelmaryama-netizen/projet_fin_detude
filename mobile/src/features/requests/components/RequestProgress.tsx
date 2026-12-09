@@ -3,11 +3,17 @@ import { AppText } from '../../../components/AppText';
 import { spacing, type ThemeColors } from '../../../theme/tokens';
 import { useAppTheme } from '../../../theme/ThemeProvider';
 
-export function RequestProgress({ activeStep, professional = false }: { activeStep: number; professional?: boolean }) {
+const stepsByVariant = {
+  residential: ['Type de service', 'Logement', 'Services', 'Date et préférences', 'Confirmation'],
+  business: ['Type de service', 'Établissement', 'Date et préférences', 'Confirmation'],
+  other: ['Type de service', 'Votre besoin', 'Date et préférences', 'Confirmation'],
+};
+
+export function RequestProgress({ activeStep, variant = 'residential' }: { activeStep: number; variant?: keyof typeof stepsByVariant }) {
   const { colors } = useAppTheme();
   const styles = createStyles(colors);
 
-  const steps = professional ? ['Type de service', 'Établissement', 'Date et préférences', 'Confirmation'] : ['Type de service', 'Logement', 'Services', 'Date et préférences', 'Confirmation'];
+  const steps = stepsByVariant[variant];
   const { width, fontScale } = useWindowDimensions();
   const wrapped = width < 380 || fontScale > 1.2;
   return <View accessibilityLabel={`Étape ${activeStep} sur ${steps.length} : ${steps[activeStep - 1]}`} style={styles.row}>

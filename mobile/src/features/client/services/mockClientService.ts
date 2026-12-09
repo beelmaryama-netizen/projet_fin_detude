@@ -5,6 +5,7 @@ import { ClientServiceError } from '../types/client';
 import { createClientFixtures, type ClientDatabase } from './clientFixtures';
 import { addressSchema, preferencesSchema, supportSchema } from '../schemas/clientSchemas';
 import { requestSubmissionSchema } from '../../requests/schemas/scheduleSchema';
+import { requestDescription } from '../../requests/types/request';
 import { canCancelReservation, effectiveQuoteStatus } from './clientFormatters';
 interface Options { latency?: number; now?: () => number; fail?: () => 'NETWORK' | 'SERVER' | undefined }
 const copy = <T,>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
@@ -52,7 +53,9 @@ export function createMockClientServices(options: Options = {}): ClientServices 
         if (existingId) return copy(find(db.requests, existingId));
         const parsed = requestSubmissionSchema.safeParse(input);
         if (!parsed.success) throw new ClientServiceError('VALIDATION', 'Vérifiez les détails et les disponibilités de votre demande.');
-        const address = parsed.data.category === 'RESIDENTIAL' && input.schedule.addressId ? find(db.addresses, input.schedule.addressId) : null;
+        const address = !('business' in parsed.data) && parsed.data.schedule.addressId
+          ? find(db.addresses, parsed.data.schedule.addressId)
+          : null;
         const at = new Date(now()).toISOString();
         const request = { id: id('DEM'), ...copy(parsed.data), serviceTitle: `Entretien · ${categoryTitle(parsed.data.category)}`, status: 'NEW' as const, createdAt: at, photos: copy(input.photos), schedule: copy(parsed.data.schedule), address: copy(address), history: [{ at, label: 'Demande reçue' }] };
         db.requests.unshift(request); db.submissions[input.submissionKey] = request.id;
@@ -71,7 +74,7 @@ export function createMockClientServices(options: Options = {}): ClientServices 
         bridge?.decision(user, quote.id, 'accepted');
         quote.status = 'ACCEPTED'; request.status = 'ACCEPTED'; request.history.push({ at: new Date(now()).toISOString(), label: 'Offre acceptée — horaire à confirmer' });
         const reservation = { id: id('RES'), requestId: request.id, quoteId: quote.id, serviceTitle: quote.serviceTitle, status: 'PENDING' as const, startAt: quote.startAt, endAt: quote.endAt, timeZone: 'America/Toronto', address: quote.address,
-          instructions: [request.schedule.instructions, request.schedule.accessNotes].filter(Boolean).join('\n'), summary: request.category === 'RESIDENTIAL' ? request.residential.description : request.business.description, cancellationDeadline: new Date(Date.parse(quote.startAt) - 86_400_000).toISOString() };
+          instructions: [request.schedule.instructions, request.schedule.accessNotes].filter(Boolean).join('\n'), summary: requestDescription(request), cancellationDeadline: new Date(Date.parse(quote.startAt) - 86_400_000).toISOString() };
         db.reservations.unshift(reservation); notify(db, 'Offre acceptée', 'Votre rendez-vous est en attente de confirmation.', { kind: 'reservation', id: reservation.id }); return copy(reservation);
       },
       reject: async (user, key, reason) => {

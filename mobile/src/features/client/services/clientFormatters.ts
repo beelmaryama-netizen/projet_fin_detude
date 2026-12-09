@@ -1,4 +1,4 @@
-import type { ClientAddress, ClientQuote, RequestStatus, QuoteStatus } from '../types/client';
+import type { ClientAddress, ClientQuote, ClientRequest, RequestStatus, QuoteStatus } from '../types/client';
 import type { ClientReservation } from '../types/reservation';
 import type { TimeSlot } from '../../requests/types/request';
 export const requestStatusLabels: Record<RequestStatus, string> = { NEW: 'Nouvelle', IN_REVIEW: 'En analyse', QUOTED: 'Offre disponible', ACCEPTED: 'Acceptée', CANCELLED: 'Annulée', CLOSED: 'Fermée' };
@@ -7,6 +7,7 @@ export const reservationStatusLabels: Record<ClientReservation['status'], string
 export const slotLabels: Record<TimeSlot, string> = { CUSTOM: 'Horaire personnalisé', MORNING: '8 h 00 – 12 h 00', AFTERNOON: '12 h 00 – 16 h 00', EVENING: '16 h 00 – 20 h 00' };
 export const propertyLabels = { APARTMENT: 'Appartement', CONDO: 'Condo', HOUSE: 'Maison', '': 'Non précisé' };
 export const addressLabel = (address: ClientAddress | null) => address ? `${address.street}${address.unit ? `, unité ${address.unit}` : ''}, ${address.city}, ${address.province} ${address.postalCode}` : 'Adresse à préciser';
+export const requestAddressLabel = (request: ClientRequest) => 'business' in request ? request.business.siteAddress : addressLabel(request.address);
 export const money = (cents: number) => new Intl.NumberFormat('fr-CA', { style: 'currency', currency: 'CAD' }).format(cents / 100);
 export const dateLabel = (value: string) => !value || Number.isNaN(Date.parse(value)) ? 'Date à confirmer' : new Intl.DateTimeFormat('fr-CA', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Toronto' }).format(new Date(value.length === 10 ? `${value}T16:00:00Z` : value));
 export const todayLocal = (now = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);

@@ -4,13 +4,13 @@ import { apiBaseURL } from './config';
 import { useRequestDraftStore } from '../../store/requestDraftStore';
 import { useEmployeeDraftStore } from '../../features/employee/store/employeeDraftStore';
 import { useLocalStatus } from '../../store/localStatusStore';
-type RequestDraft = Pick<ReturnType<typeof useRequestDraftStore.getState>, 'category' | 'categoryDrafts' | 'residential' | 'business' | 'documents' | 'photos' | 'schedule' | 'submissionKey'>;
+type RequestDraft = Pick<ReturnType<typeof useRequestDraftStore.getState>, 'category' | 'categoryDrafts' | 'residential' | 'business' | 'documents' | 'photos' | 'schedule' | 'submissionKey'> & Partial<Pick<ReturnType<typeof useRequestDraftStore.getState>, 'other'>>;
 type EmployeeDraft = ReturnType<typeof useEmployeeDraftStore.getState>['drafts'];
 interface Drafts { version: 1; requests: Record<string, RequestDraft>; employees: Record<string, EmployeeDraft> }
 let data: Drafts = { version: 1, requests: {}, employees: {} };
 const key = 'magicpro-api-drafts-' + encodeURIComponent(apiBaseURL);
 const file = FileSystem.documentDirectory + key + '.json';
-const clean = (value: ReturnType<typeof useRequestDraftStore.getState>): RequestDraft => ({ category: value.category, categoryDrafts: value.categoryDrafts, residential: value.residential, business: value.business, documents: value.documents, photos: value.photos, schedule: value.schedule, submissionKey: value.submissionKey });
+const clean = (value: ReturnType<typeof useRequestDraftStore.getState>): RequestDraft => ({ category: value.category, categoryDrafts: value.categoryDrafts, residential: value.residential, business: value.business, other: value.other, documents: value.documents, photos: value.photos, schedule: value.schedule, submissionKey: value.submissionKey });
 let initialized = false;
 let queue = Promise.resolve(); let timer: ReturnType<typeof setTimeout> | undefined;
 export function saveApiDrafts(): Promise<void> {

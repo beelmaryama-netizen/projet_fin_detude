@@ -197,10 +197,15 @@ export async function accept(user, id) {
     });
     if (alreadyAccepted > 1) throw new AppError(409, 'Cette demande a déjà une offre acceptée');
 
-    await tx.serviceRequest.update({
+    const serviceRequest = await tx.serviceRequest.update({
       where: { id: quote.requestId },
       data: { status: 'SCHEDULING' },
     });
+    const schedule = serviceRequest.requestType === 'OTHER' ? serviceRequest.uiDetails?.schedule : undefined;
+    const clientNotes = [schedule?.instructions, schedule?.accessNotes]
+      .filter(value => typeof value === 'string' && value.trim())
+      .map(value => value.trim())
+      .join('\n') || undefined;
 
     // Séquence 7.2 étape 9 : quote = ACCEPTED + rendez-vous à confirmer
     // Règle 30 : le rendez-vous référence l'offre acceptée de la même demande
@@ -210,6 +215,7 @@ export async function accept(user, id) {
         acceptedQuoteId: id,
         status: 'PENDING_CONFIRMATION',
         scheduledStart: quote.proposedStart, scheduledEnd: quote.proposedEnd,
+        clientNotes,
       },
     });
 

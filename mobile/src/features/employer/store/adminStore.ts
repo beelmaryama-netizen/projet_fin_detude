@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { useAuthStore } from '../../../store/authStore';
+import { otherChecklistLabel } from '../../requests/types/request';
 import { getEmployerRequests } from '../services/mockEmployerService';
 import { isValidDate, localDate, parseDecimal, timeMinutes } from '../services/adminHelpers';
 import type { AdminData, AdminEmployee, AdminMission, AdminOffer, AdminResult, AdminStore, EmployeeInput, EstimateInput } from '../types/admin';
@@ -167,7 +168,9 @@ export const useAdminStore = create<AdminStore>((set, get) => {
         checklist: [{ id: 'prepare', label: 'Vérifier les consignes et préparer le matériel', completed: false }, { id: 'clean', label: 'Réaliser les services prévus dans l’offre', completed: false }, { id: 'check', label: 'Contrôler le résultat et préparer le rapport', completed: false }] };
       const dossier = get().requests.find(r => r.id === offer.requestId)?.dossier;
       if (dossier) {
-       const labels = dossier.category === 'RESIDENTIAL' ? dossier.residential.services ?? [dossier.residential.description] : dossier.business.zones.map(zone => 'Nettoyer : ' + zone);
+       const labels = dossier.category === 'RESIDENTIAL'
+        ? dossier.residential.services ?? [dossier.residential.description]
+        : dossier.category === 'OTHER' ? [otherChecklistLabel] : dossier.business.zones.map(zone => 'Nettoyer : ' + zone);
        mission.checklist = [{ id: 'prepare', label: 'Vérifier les consignes et préparer le matériel', completed: false }, ...labels.filter(Boolean).map((label, i) => ({ id: 'service-' + i, label, completed: false })), { id: 'check', label: 'Contrôler le résultat et ranger le matériel', completed: false }];
       }
       set({ offers: get().offers.map(o => o.id === offerId ? resolved : o), requests: get().requests.map(r => r.id === offer.requestId ? { ...r, status: decision === 'accepted' ? 'confirmed' : 'waiting' } : r),

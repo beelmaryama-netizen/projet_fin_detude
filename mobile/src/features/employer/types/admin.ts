@@ -56,7 +56,7 @@ export interface EmployeeInput {
 }
 export interface AdminClient {
   id: string; name: string; email: string; phone: string; address: string;
-  kind: 'Résidentiel' | 'Entreprise'; requestIds: string[];
+  kind: 'Résidentiel' | 'Entreprise' | 'Autre'; requestIds: string[];
 }
 export interface AdminService {
   id: string; name: string; category: RequestCategory; description: string; active: boolean;

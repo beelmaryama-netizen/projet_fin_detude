@@ -22,7 +22,7 @@ export function ResidentialSchedulePreferencesScreen({ navigation }: ClientScree
 
   const state = useSchedulePreferences(navigation); const addresses = useClientQuery('addresses', addressService.list);
   if (!state.validDetails) return null;
-  return <AuthLayout showFormLogo title="Date et préférences" subtitle="Proposez vos disponibilités. Notre équipe confirmera le rendez-vous après votre acceptation de l’offre." onBack={() => navigation.goBack()} progress={<RequestProgress professional={state.professional} activeStep={state.professional ? 3 : 4} />}>
+  return <AuthLayout showFormLogo title="Date et préférences" subtitle="Proposez vos disponibilités. Notre équipe confirmera le rendez-vous après votre acceptation de l’offre." onBack={() => navigation.goBack()} progress={<RequestProgress variant={state.variant} activeStep={state.variant === 'residential' ? 4 : 3} />}>
     {state.availabilityFields.fields.map((field, index) => <Card key={field.id}>
       <AppText variant="heading">Disponibilité {index + 1}</AppText>
       <ControlledField control={state.form.control} name={`availabilities.${index}.date`} label={`Date souhaitée ${index + 1}`} placeholder="AAAA-MM-JJ" maxLength={10} keyboardType="numbers-and-punctuation" hint="À partir de demain. Exemple : 2026-12-15." />
@@ -39,10 +39,12 @@ export function ResidentialSchedulePreferencesScreen({ navigation }: ClientScree
     <AppText variant="heading">Adresse du service</AppText>
     <AsyncState query={addresses}><Controller control={state.form.control} name="addressId" render={({ field }) => <View accessibilityRole="radiogroup" accessibilityLabel="Adresse du service" style={{ gap: spacing.sm }}>
       {(addresses.data ?? []).map(address => <SelectionCard key={address.id} title={`${address.label}${address.isDefault ? ' · Par défaut' : ''}`} description={addressLabel(address)} selected={field.value === address.id} onPress={() => field.onChange(address.id)} />)}
-      {!apiMode && <SelectionCard title="Je préciserai l’adresse avec l’équipe" selected={!field.value} onPress={() => field.onChange('')} />}
+      {!state.requiresAddress && <SelectionCard title="Je préciserai l’adresse avec l’équipe" selected={!field.value} onPress={() => field.onChange('')} />}
     </View>} /></AsyncState>
     <MessageBanner message={state.form.formState.errors.addressId?.message} />
-    <Button title="Gérer mes adresses" variant="link" onPress={() => navigation.navigate('MyAddresses')} />
+    {addresses.data?.length === 0
+      ? <Button title="Ajouter une adresse" variant="secondary" onPress={() => navigation.navigate('AddressForm')} />
+      : <Button title="Gérer mes adresses" variant="link" onPress={() => navigation.navigate('MyAddresses')} />}
     </>}
     <ControlledField control={state.form.control} name="instructions" label="Instructions particulières" multiline maxLength={1000} style={{ minHeight: 100 }} />
     <ControlledField control={state.form.control} name="accessNotes" label="Notes d’accès (facultatif)" multiline maxLength={500} />
